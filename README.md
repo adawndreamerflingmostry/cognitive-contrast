@@ -69,6 +69,8 @@ https://adawndreamerflingmostry.github.io/cognitive-contrast/
 ```
 
 导出的 JSON 里，每条关系带：`status`、`evidence_count`、`supporting_tasks`、`passed_tasks`、`uncertain_tasks`、`counter_evidence`、`conditions`、`loss_type`、`evidence`。
+
+整份 JSON 还带一个 **`project` 字段**：项目说明（是什么/不是什么）、五类关系与状态的读法、字段说明、给讲解者的使用规则、以及一份可直接使用的提示词模板。**把整份 JSON 交给 AI 即可**，不需要再附别的说明。
 另含：操作日志、每屏耗时、自由复述原文、识别/预测答案与信心、压缩、反例、迁移、自述。
 
 **怎么用**：把 JSON 和 `docs/teaching-contract.md` 里的提示词一起交给 AI。
