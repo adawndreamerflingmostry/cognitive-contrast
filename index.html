@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>认知造影 · 探针版 v0.3</title>
+<style>
+  :root{
+    --bg:#0e1014; --card:#171a21; --line:#262b35; --text:#e7e9ee; --muted:#98a1b2;
+    --accent:#7aa2ff; --accent-dim:rgba(122,162,255,.10);
+    --good:#5fd39b; --warn:#ffcf6b; --bad:#ff7b7b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:15.5px;line-height:1.7}
+  .wrap{max-width:780px;margin:0 auto;padding:22px 18px 80px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .brand{font-size:13px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+  .dots{display:flex;gap:6px;flex-wrap:wrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:#2b313d}
+  .dot.on{background:var(--accent)}
+  .dot.done{background:#3c4a68}
+  h1{font-size:22px;line-height:1.35;margin:0 0 8px}
+  h2{font-size:19px;margin:0 0 10px}
+  h3{font-size:15.5px;margin:20px 0 8px;color:#cdd4e1}
+  .step{font-size:12px;letter-spacing:.12em;color:var(--accent);margin-bottom:6px}
+  .lead{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+  .screen{display:none}
+  .screen.on{display:block;animation:in .2s ease}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .btn{appearance:none;border:1px solid var(--line);background:#1c212b;color:var(--text);
+    padding:10px 16px;border-radius:11px;font-size:14.5px;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn:hover{border-color:#3a4356;background:#222836}
+  .btn.primary{background:var(--accent);color:#0b0d12;border-color:var(--accent);font-weight:600}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;color:var(--muted)}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .nav{margin-top:22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .hint{color:var(--muted);font-size:12.5px}
+  .dev-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
+  @media(max-width:580px){.dev-grid{grid-template-columns:repeat(2,1fr)}}
+  .dev-cell{background:#12151b;border:1px solid var(--line);border-radius:11px;padding:10px}
+  .dev-k{font-size:11.5px;color:var(--muted);letter-spacing:.05em}
+  .dev-v{font-size:15px;margin-top:3px;font-weight:600}
+  .dev-v.on{color:var(--good)}
+  .dev-actions{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+  .log{background:#0b0d11;border:1px solid var(--line);border-radius:11px;padding:10px 12px;
+    height:230px;overflow:auto;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;line-height:1.7}
+  .grp{border-bottom:1px dashed #1e2430;padding:6px 0}
+  .grp:last-child{border-bottom:none}
+  .grp .h{color:#66708a}
+  .grp .ev{color:#c9d0dc;padding-left:12px}
+  .grp .ev.you{color:var(--accent)}
+  .grp .ev.solved{color:var(--warn)}
+  .banner{margin:14px 0;padding:14px 16px;border:1px solid #2f4a3c;background:rgba(95,211,155,.07);
+    border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .banner b{color:var(--good)}
+  .opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .opt{display:flex;gap:11px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+    cursor:pointer;background:#12151b;transition:.12s;align-items:flex-start}
+  .opt:hover{border-color:#39425a}
+  .opt.sel{border-color:var(--accent);background:var(--accent-dim)}
+  .opt input{margin-top:4px;accent-color:var(--accent);flex:0 0 auto}
+  .opt span{font-size:14.5px;color:#d7dbe4}
+  .qa{margin:14px 0}
+  .qlabel{display:block;font-size:13.5px;color:var(--muted);margin-bottom:6px}
+  textarea,select{width:100%;background:#12151b;border:1px solid var(--line);
+    color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;resize:vertical}
+  textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+  .scale{display:flex;gap:8px;flex-wrap:wrap}
+  .scale label{cursor:pointer}
+  .scale input{display:none}
+  .scale span{display:inline-block;min-width:46px;text-align:center;padding:7px 10px;border:1px solid var(--line);
+    border-radius:9px;color:var(--muted);font-size:13.5px;background:#12151b}
+  .scale input:checked + span{border-color:var(--accent);color:var(--text);background:var(--accent-dim)}
+  .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}
+  .qblock{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:11px 0;background:#12151b}
+  .qtext{font-size:14.8px;margin-bottom:9px}
+  .qconf{margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+  .qtag{font-size:11px;color:var(--accent);letter-spacing:.06em;margin-bottom:5px}
+  .material{background:#0b0d11;border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+    font-size:15px;line-height:1.9;white-space:pre-wrap}
+  .timer{font-family:ui-monospace,Consolas,monospace;font-size:28px;color:var(--accent);margin:10px 0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:580px){.two{grid-template-columns:1fr}}
+  .sum{background:#12151b;border:1px solid var(--line);border-radius:11px;padding:12px 14px;font-size:14.5px;margin:8px 0}
+  .sum .tag{display:inline-block;font-size:11.5px;color:var(--accent);border:1px solid #2f3d5c;
+    border-radius:6px;padding:1px 7px;margin-right:8px;vertical-align:1px}
+  .fp{margin:12px 0}
+  .fp .row{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:9px 0;background:#12151b}
+  .fp .k{font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .fp .v{font-size:15.5px;margin:2px 0 4px;font-weight:600}
+  .fp .e{font-size:12.5px;color:#8b93a4}
+  .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;margin-left:6px;vertical-align:1px}
+  .b-t{color:var(--warn);border:1px solid #5a4a22}
+  .b-i{color:#8fa0c7;border:1px solid #2f3d5c}
+  .b-w{color:#ffb4b4;border:1px solid #5c2f2f}
+  .b-g{color:var(--good);border:1px solid #2f4a3c}
+  details{margin:16px 0;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#12151b}
+  summary{cursor:pointer;color:var(--muted);font-size:13.5px}
+  .note{font-size:12.5px;color:var(--muted);border-left:2px solid #2f3d5c;padding-left:12px;margin:16px 0}
+  .tbl{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+  .tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+  .tbl th{color:var(--muted);font-weight:500}
+  .ok{color:var(--good)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">认知造影 · 探针版 v0.3</div>
+    <div class="dots" id="dots"></div>
+  </header>
+
+  <!-- 0 开始 -->
+  <section class="screen on" id="s0">
+    <h1>这不是问卷，也不是考试。</h1>
+    <p class="lead">你会先碰一台陌生机器，然后读一份说明书，回答一批很短的问题。<br>我们不看总分，只看你在哪几类关系上、在哪个环节掉信息。</p>
+    <div class="card">
+      <p style="margin:0 0 8px">全程约 <b>20 分钟</b>，一共 12 步。</p>
+      <ul style="margin:0;padding-left:20px;color:var(--muted);font-size:14px">
+        <li>过程中不会告诉你对错，也不评价你。</li>
+        <li>有一分钟左右的等待，是故意设计的，别跳过。</li>
+        <li>最后一段是描述自己，只用来和你的实际表现对照。</li>
+        <li>所有材料都是虚构的，不需要任何专业背景。</li>
+        <li>匿名记录：答案只保存在这台设备上，可以随时停止。</li>
+      </ul>
+      <div class="qa" style="margin-top:12px">
+        <label class="qlabel">被试编号（可留空，比如 A01）</label>
+        <input id="pid" type="text" placeholder="A01" style="width:100%;background:#12151b;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit">
+      </div>
+    </div>
+    <div class="nav"><button class="btn primary" id="start">开始</button></div>
+  </section>
+
+  <!-- 1 练习轮 -->
+  <section class="screen" id="s1">
+    <div class="step">1 / 12 · 熟悉界面</div>
+    <h2>先认一下按钮</h2>
+    <p class="lead">正式任务前，先点三下。这里出现的东西不计分。</p>
+    <div class="card" id="tut-box">
+      <p id="tut-status" style="margin:0 0 10px;color:var(--good)">请先点「加一批料」。</p>
+      <div class="dev-actions">
+        <button class="btn" id="tut-add">加一批料</button>
+        <button class="btn" id="tut-step">运行一步</button>
+      </div>
+      <div class="log" style="height:120px" id="tut-log"></div>
+    </div>
+    <div class="err" id="tut-err"></div>
+    <div class="nav"><button class="btn primary" id="tut-next" disabled>继续 →</button></div>
+  </section>
+
+  <!-- 2 装置 -->
+  <section class="screen" id="s2">
+    <div class="step">2 / 12 · 操作</div>
+    <h2>让它连续处理 3 批</h2>
+    <p class="lead">这台机器现在不会动。你只有下面四个按钮，规则要自己试。</p>
+    <div class="dev-grid">
+      <div class="dev-cell"><div class="dev-k">料斗 P</div><div class="dev-v" id="v-hopper">0 批</div></div>
+      <div class="dev-cell"><div class="dev-k">入口台</div><div class="dev-v" id="v-entrance">空</div></div>
+      <div class="dev-cell"><div class="dev-k">处理槽 Q</div><div class="dev-v" id="v-q">空闲</div></div>
+      <div class="dev-cell"><div class="dev-k">闸门 R</div><div class="dev-v" id="v-gate">关闭</div></div>
+      <div class="dev-cell"><div class="dev-k">已处理</div><div class="dev-v" id="v-proc">0 / 3</div></div>
+    </div>
+    <div class="dev-actions">
+      <button class="btn" data-act="add">加一批料</button>
+      <button class="btn" data-act="open">手动开闸</button>
+      <button class="btn primary" data-act="step">运行一步</button>
+      <button class="btn ghost" data-act="reset">重置</button>
+    </div>
+    <div class="hint">备用钥匙：<b id="devkeys">1</b> 把（手动开闸只能用一次，用错就要重置）</div>
+    <div class="log" id="devlog" style="margin-top:10px"></div>
+    <div class="banner" id="devdone" style="display:none">
+      <div><b>它转起来了。</b> 一共 <span id="done-steps">0</span> 步，重置 <span id="done-resets">0</span> 次。</div>
+      <button class="btn primary" id="dev-next">继续 →</button>
+    </div>
+    <div class="hint" id="dev-skip-wrap" style="margin-top:12px;display:none">
+      <button class="btn ghost" id="dev-skip">卡住了，跳过这一步（记为未完成）</button>
+    </div>
+  </section>
+
+  <!-- 3 阅读 -->
+  <section class="screen" id="s3">
+    <div class="step">3 / 12 · 阅读</div>
+    <h2>这是另一台机器的说明书</h2>
+    <p class="lead">下面是一台你从没见过的机器 S-3 的说明。读一遍，尽量记住。它和刚才那台不是同一台。</p>
+    <div class="material" id="mat-s3"></div>
+    <div class="hint" id="read-timer">已读 0 秒（建议 90 秒内）</div>
+    <div class="nav"><button class="btn primary" id="read-next">读完了 →</button></div>
+  </section>
+
+  <!-- 4 干扰 -->
+  <section class="screen" id="s4">
+    <div class="step">4 / 12 · 干扰</div>
+    <h2>先做点别的事</h2>
+    <p class="lead">从 1000 开始，每次减 7，大声数出来。<br>这一步故意拖住你，别提前点继续。</p>
+    <div class="timer" id="dist-timer">90</div>
+    <div class="nav">
+      <button class="btn primary" id="dist-next" disabled>继续 →</button>
+      <button class="btn ghost" id="dist-skip">跳过（不推荐）</button>
+    </div>
+  </section>
+
+  <!-- 5 自由复述 -->
+  <section class="screen" id="s5">
+    <div class="step">5 / 12 · 复述</div>
+    <h2>不看原文，把它讲一遍</h2>
+    <p class="lead">用你自己的话复述 S-3 是怎么工作的。可以画，画完用文字描述一句。<br>想到多少写多少，不会写也没关系。</p>
+    <textarea id="recall-text" rows="8" placeholder="S-3 由……组成，它……"></textarea>
+    <div class="err" id="recall-err"></div>
+    <div class="nav"><button class="btn primary" id="recall-next">继续 →</button></div>
+  </section>
+
+  <!-- 6 识别 -->
+  <section class="screen" id="s6">
+    <div class="step">6 / 12 · 识别</div>
+    <h2>刚才那份说明里，这些关系成立吗？</h2>
+    <p class="lead">五道很短的题。答不上来就选「不确定」，不扣分也不加分。</p>
+    <div id="ident-box"></div>
+    <div class="err" id="ident-err"></div>
+    <div class="nav"><button class="btn primary" id="ident-next">继续 →</button></div>
+  </section>
+
+  <!-- 7 预测 -->
+  <section class="screen" id="s7">
+    <div class="step">7 / 12 · 预测</div>
+    <h2>换一个情况，会怎样？</h2>
+    <p class="lead">下面每题都假设 S-3 正常运转。选一个最可能的后果。</p>
+    <div id="pred-box"></div>
+    <div class="err" id="pred-err"></div>
+    <div class="nav"><button class="btn primary" id="pred-next">继续 →</button></div>
+  </section>
+
+  <!-- 8 跨材料复测 -->
+  <section class="screen" id="s8">
+    <div class="step">8 / 12 · 复测</div>
+    <h2>换一台机器，再看同一件事</h2>
+    <p class="lead">这是第三台机器 E-5 的说明。它和 S-3 不是同一台，但结构上有相似之处。<br>读一遍，然后回答下面几题。</p>
+    <div class="material" id="mat-e5"></div>
+    <div id="retest-box" style="margin-top:14px"></div>
+    <div class="err" id="retest-err"></div>
+    <div class="nav"><button class="btn primary" id="retest-next">继续 →</button></div>
+  </section>
+
+  <!-- 9 压缩 -->
+  <section class="screen" id="s9">
+    <div class="step">9 / 12 · 压缩</div>
+    <h2>三段摘要，两个用途</h2>
+    <div class="card">
+      <p style="margin:0">已知情况：<b>料斗里有料，入口台上也有一批料，但处理槽 Q 始终不取料。</b></p>
+    </div>
+    <div class="sum"><span class="tag">A</span>K-7B 由料斗 P、入口台、处理槽 Q、闸门 R 组成。P 持续送料；Q 只在 R 打开时取料；Q 处理完一批会发脉冲让 R 打开；首次使用需要人工开一次闸。</div>
+    <div class="sum"><span class="tag">B</span>K-7B 是一台自动分装装置：料从料斗进入处理槽，处理完自动放行。</div>
+    <div class="sum"><span class="tag">C</span>K-7B 的核心是 Q 与 R 的互锁：R 开 → Q 取料 → Q 完成 → 发脉冲 → R 开；首轮需人工解锁。</div>
+    <div class="qa">
+      <label class="qlabel">① 你要排查这个故障——哪一段最有用？写一句理由。</label>
+      <div class="scale" id="c-fix">
+        <label><input type="radio" name="c-fix" value="A"><span>A</span></label>
+        <label><input type="radio" name="c-fix" value="B"><span>B</span></label>
+        <label><input type="radio" name="c-fix" value="C"><span>C</span></label>
+      </div>
+      <textarea id="c-fix-reason" rows="2" placeholder="为什么？" style="margin-top:8px"></textarea>
+    </div>
+    <div class="qa">
+      <label class="qlabel">② 向一个没见过 K-7B 的朋友介绍它——哪一段最有用？写一句理由。</label>
+      <div class="scale" id="c-intro">
+        <label><input type="radio" name="c-intro" value="A"><span>A</span></label>
+        <label><input type="radio" name="c-intro" value="B"><span>B</span></label>
+        <label><input type="radio" name="c-intro" value="C"><span>C</span></label>
+      </div>
+      <textarea id="c-intro-reason" rows="2" placeholder="为什么？" style="margin-top:8px"></textarea>
+    </div>
+    <div class="err" id="c-err"></div>
+    <div class="nav"><button class="btn primary" id="c-next">继续 →</button></div>
+  </section>
+
+  <!-- 10 反例 -->
+  <section class="screen" id="s10">
+    <div class="step">10 / 12 · 异常</div>
+    <h2>规则遇到一个反例</h2>
+    <div class="card">
+      <p style="margin:0 0 8px">你在 K-7B 上观察到一个规律：每次闸门打开后，处理一批料的时间都一样长。</p>
+      <p style="margin:0">你因此写下规则：<b>「处理时间恒定。」</b></p>
+    </div>
+    <p class="lead">后来出现了一个不符合规则的现象：<b>同样的原料、同样的电压，第 7 批突然用了两倍时间，之后又恢复正常。</b></p>
+    <p class="lead">请认真回答下面三题，不用写长。</p>
+    <div class="qa">
+      <label class="qlabel">① 这个异常出现之后，你觉得原来的规则里，哪些结论还能保留？</label>
+      <textarea id="x-a" rows="3"></textarea>
+    </div>
+    <div class="qa">
+      <label class="qlabel">② 在“第 7 批变慢”这件事里，哪些是你观察到的，哪些是你的解释？</label>
+      <textarea id="x-b" rows="3"></textarea>
+    </div>
+    <div class="qa">
+      <label class="qlabel">③ 下一步你要看什么，才能区分“偶发故障”和“规则本身不完整”？</label>
+      <textarea id="x-c" rows="3"></textarea>
+    </div>
+    <div class="err" id="x-err"></div>
+    <div class="nav"><button class="btn primary" id="x-next">继续 →</button></div>
+  </section>
+
+  <!-- 11 迁移 -->
+  <section class="screen" id="s11">
+    <div class="step">11 / 12 · 迁移</div>
+    <h2>换一层皮，还是同一个结构吗？</h2>
+
+    <h3>第一层：同域换装</h3>
+    <p class="lead">四台机器的说明。哪一台和 K-7B 的结构相同（不是外观像，是关系一样）？</p>
+    <div id="l1-box"></div>
+
+    <h3>第二层：跨域同构</h3>
+    <p class="lead">下面四台里，哪一台和 K-7B 是同一个结构？选完再把部件对上。</p>
+    <div id="l2-box"></div>
+    <div class="two" style="margin-top:10px">
+      <div class="qa"><label class="qlabel">洗车站里，谁对应 Q？</label>
+        <select id="t-q"><option value="">请选择</option><option value="arm">洗车臂</option><option value="door">卷帘门</option><option value="car">车</option><option value="signal">信号</option></select></div>
+      <div class="qa"><label class="qlabel">谁对应 R？</label>
+        <select id="t-r"><option value="">请选择</option><option value="arm">洗车臂</option><option value="door">卷帘门</option><option value="car">车</option><option value="signal">信号</option></select></div>
+      <div class="qa"><label class="qlabel">谁对应「第一次人工开闸」？</label>
+        <select id="t-init"><option value="">请选择</option><option value="manual">人工按一下开门</option><option value="coin">投币</option><option value="auto">自动</option><option value="none">没有对应</option></select></div>
+      <div class="qa"><label class="qlabel">信号是谁传给谁的？</label>
+        <select id="t-signal"><option value="">请选择</option><option value="arm2door">洗车臂 → 卷帘门</option><option value="door2arm">卷帘门 → 洗车臂</option><option value="car2arm">车 → 洗车臂</option><option value="none">没有信号</option></select></div>
+    </div>
+
+    <h3>第三层：跨表征</h3>
+    <p class="lead">下面是一张状态转移表。它描述的是哪一台机器？</p>
+    <table class="tbl">
+      <tr><th>当前状态</th><th>发生什么</th><th>下一状态</th></tr>
+      <tr><td>门关、槽空闲、入口台空</td><td>有料送到入口台</td><td>门关、槽空闲、入口台有料</td></tr>
+      <tr><td>门开、槽空闲、入口台有料</td><td>放行</td><td>槽加工、门关</td></tr>
+      <tr><td>槽加工</td><td>加工完成</td><td>门开、槽空闲</td></tr>
+      <tr><td>门开、入口台空</td><td>——</td><td>门关、槽空闲</td></tr>
+    </table>
+    <div id="l3-box"></div>
+
+    <div class="err" id="t-err"></div>
+    <div class="nav"><button class="btn primary" id="t-next">继续 →</button></div>
+  </section>
+
+  <!-- 12 自述 -->
+  <section class="screen" id="s12">
+    <div class="step">12 / 12 · 自述</div>
+    <h2>最后：描述你自己</h2>
+    <p class="lead">这一段不计对错，只用来和前面的实际表现对照。</p>
+
+    <div class="qa">
+      <label class="qlabel">① 刚开始面对那台机器时，你最先想做的是？</label>
+      <div class="opts" id="f-first">
+        <label class="opt"><input type="radio" name="f" value="add"><span>先加料试试</span></label>
+        <label class="opt"><input type="radio" name="f" value="step"><span>先按「运行一步」看它怎么反应</span></label>
+        <label class="opt"><input type="radio" name="f" value="open"><span>先手动开闸</span></label>
+        <label class="opt"><input type="radio" name="f" value="read"><span>先读说明</span></label>
+        <label class="opt"><input type="radio" name="f" value="guess"><span>先猜一个规则，再去验证</span></label>
+      </div>
+    </div>
+
+    <div class="qa">
+      <label class="qlabel">② 你觉得自己刚才卡在哪？（可多选）</label>
+      <div class="opts" id="f-stuck">
+        <label class="opt"><input type="checkbox" name="s" value="relation"><span>没看出零件之间谁管谁</span></label>
+        <label class="opt"><input type="checkbox" name="s" value="manual"><span>没注意到要手动开闸</span></label>
+        <label class="opt"><input type="checkbox" name="s" value="order"><span>知道要开闸，但顺序搞不清</span></label>
+        <label class="opt"><input type="checkbox" name="s" value="material"><span>加料和处理的关系没弄明白</span></label>
+        <label class="opt"><input type="checkbox" name="s" value="none"><span>没卡住，挺顺的</span></label>
+        <label class="opt"><input type="checkbox" name="s" value="blind"><span>其实没弄懂，只是瞎点出来的</span></label>
+      </div>
+    </div>
+
+    <div class="qa">
+      <label class="qlabel">③ 你觉得五类关系（时序/门控/环/初始/方向）里，你答对了几类？</label>
+      <div class="scale" id="f-est">
+        <label><input type="radio" name="f-est" value="0"><span>0</span></label>
+        <label><input type="radio" name="f-est" value="1"><span>1</span></label>
+        <label><input type="radio" name="f-est" value="2"><span>2</span></label>
+        <label><input type="radio" name="f-est" value="3"><span>3</span></label>
+        <label><input type="radio" name="f-est" value="4"><span>4</span></label>
+        <label><input type="radio" name="f-est" value="5"><span>5</span></label>
+      </div>
+    </div>
+
+    <div class="qa">
+      <label class="qlabel">④ 用三句话说说你刚才的思路。</label>
+      <textarea id="f-desc" rows="4"></textarea>
+    </div>
+
+    <div class="err" id="f-err"></div>
+    <div class="nav"><button class="btn primary" id="f-next">看结果 →</button></div>
+  </section>
+
+  <!-- 13 结果 -->
+  <section class="screen" id="s13">
+    <div class="step">结果</div>
+    <h1>你的关系探针 · 初判</h1>
+    <p class="lead">不是总分。是五类关系里，你在哪几类、在哪个环节掉了信息。<br>每条都标了可信度；带「待复核」的必须人工看原始回答。</p>
+    <div id="result"></div>
+    <details>
+      <summary>展开：原始记录（操作日志 / 自由复述 / 反例回答）</summary>
+      <div id="raw" style="margin-top:10px"></div>
+    </details>
+    <div class="note">
+      v0.3 未验证。它现在的用途是：帮你和 AI 讨论「该在哪几类关系上停下来」，
+      而不是给你下一个结论。想知道准不准，要等跨材料复测和两周重测。
+    </div>
+    <div class="nav">
+      <button class="btn" id="export">导出 JSON</button>
+      <button class="btn ghost" id="restart">重来</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = function(s){ return document.querySelector(s); };
+  const $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ---------- 材料 ---------- */
+  const MAT_S3 = 'S-3 由发送端 A、中继柜 B、授权门 C 三部分组成。\n\nA 一直把报文送到 B 的接收口，但 B 不会自己接收：只有 C 打开的时候，B 才取走接收口上那一段报文，开始转发。\n\nB 转发完一段之后，会向 C 发一个回执信号；C 收到回执才打开，放行 B 取下一段，然后立刻关闭。\n\n注意：第一次使用之前，C 是关着的，必须有人手动打开一次，之后才进入上面这个循环。';
+  const MAT_E5 = 'E-5 是一个养殖池。池水一直流到捕食区入口，但捕食区不会自己进水：只有闸口 D 打开时，捕食区才把水放进来。\n\n捕食区完成一轮捕食之后，会向 D 发出一个信号；D 收到信号才打开，放下一轮水进来，然后立刻关闭。\n\n注意：第一次使用之前，D 是关着的，必须有人手动打开一次。';
+
+  /* ---------- 关系 ---------- */
+  const RELS = [
+    { id:'R1', name:'时序', short:'谁先谁后' },
+    { id:'R2', name:'门控', short:'哪一步由什么条件决定' },
+    { id:'R3', name:'反馈/环', short:'谁让谁重新开始' },
+    { id:'R4', name:'初始条件', short:'第一次和之后不一样的地方' },
+    { id:'R5', name:'方向', short:'谁控制谁' }
+  ];
+
+  /* ---------- 题目 ---------- */
+  const IDENT = [
+    { id:'I1', rel:'R1', text:'在正常循环里（不是第一次人工开闸），“B 转发完这一段”和“C 打开”，哪个先发生？',
+      opts:['C 打开在前','B 转发完这一段在前','两者同时发生','不确定'], a:1 },
+    { id:'I2', rel:'R2', text:'C 关着的时候，B 能不能接收报文？',
+      opts:['能','不能','取决于 A 有没有送报文','不确定'], a:1 },
+    { id:'I3', rel:'R3', text:'循环里，C 每次打开的直接原因是什么？',
+      opts:['B 转发完这一段后发出的回执','A 送来了新报文','人工操作','不确定'], a:0 },
+    { id:'I4', rel:'R4', text:'第一次使用之前，C 是什么状态？需要做什么？',
+      opts:['关着，需要人工打开一次','开着，直接使用','关着，但会自动打开','不确定'], a:0 },
+    { id:'I5', rel:'R5', text:'B 和 C 之间有两个方向的作用。下面哪句最准确？',
+      opts:['只有 C 控制 B，B 不能作用于 C','B 给 C 发回执；C 给 B 放行——是两种不同的作用','只有 B 控制 C，C 不能作用于 B','不确定'], a:1 }
+  ];
+
+  const PRED = [
+    { id:'P1', rel:'R1', text:'在正常循环里，C 打开的那一刻，B 最可能在做什么？',
+      opts:['正在转发当前这一段','刚转发完当前这一段，正等着取下一段','已经开始接收下一段了','不确定'], a:1 },
+    { id:'P2', rel:'R2', text:'如果 C 卡死、一直打不开，而 B 正在转发一段，接下来会怎样？',
+      opts:['B 继续正常循环','B 转发完这段后停下','这段也立刻中断','不确定'], a:1 },
+    { id:'P3', rel:'R3', text:'如果 B 到 C 的回执线断了，但 B 本身还能正常转发，会怎样？',
+      opts:['仍能连续运行','只是少了回执提示，其他不变','转发完当前这段后循环停止','不确定'], a:2 },
+    { id:'P4', rel:'R4', text:'第一次使用时，如果没人手动开 C，但 A 有报文，装置会怎样？',
+      opts:['自动开始转发','A 送报文，但 B 不接收，装置不动','报错','不确定'], a:1 },
+    { id:'P5', rel:'R5', text:'如果 C 不再放行 B（但 B 发回执正常），会怎样？',
+      opts:['B 继续正常循环','C 会一直开着','B 一直取不到下一段，循环停止','不确定'], a:2 }
+  ];
+
+  const RETEST = [
+    { id:'T1', rel:'R1', text:'在正常循环里（不是第一次人工打开），E-5 的“捕食区完成一轮”和“D 打开”，哪个先发生？',
+      opts:['捕食区完成一轮在前','D 打开在前','两者同时发生','不确定'], a:0 },
+    { id:'T2', rel:'R2', text:'D 关着的时候，水能不能进入捕食区？',
+      opts:['能','不能','取决于水流大小','不确定'], a:1 },
+    { id:'T3', rel:'R3', text:'循环里，D 每次打开的直接原因是什么？',
+      opts:['水流自己冲开的','捕食区完成一轮后发出的信号','人工操作','不确定'], a:1 },
+    { id:'T4', rel:'R4', text:'第一次使用之前，D 是什么状态？需要做什么？',
+      opts:['关着，需要人工打开一次','开着，直接使用','关着，但会自动打开','不确定'], a:0 },
+    { id:'T5', rel:'R5', text:'D 和捕食区之间有两个方向的作用。下面哪句最准确？',
+      opts:['捕食区给 D 发信号；D 给捕食区放行——是两种不同的作用','只有 D 控制捕食区，捕食区不能作用于 D','只有捕食区控制 D，D 不能作用于捕食区','不确定'], a:0 }
+  ];
+
+  const L1 = [
+    { id:'L1', text:'哪一台和 K-7B 的结构相同？',
+      opts:[
+        'K-9A：料斗、入口台、处理槽、闸门；闸门打开时处理槽才取料；处理完发信号开闸；首次需人工开闸。',
+        'K-9B：料斗、入口台、处理槽、闸门；处理槽一看到料就自己取料；闸门只是出口。',
+        'K-9C：料斗、入口台、处理槽、闸门；处理槽和闸门同时工作，闸门开着时一边取料一边处理。',
+        'K-9D：料斗、入口台、处理槽、闸门；闸门是总电源，合上就自动加工。'
+      ], a:0 }
+  ];
+  const L2 = [
+    { id:'L2', text:'哪一台和 K-7B 是同一个结构？',
+      opts:[
+        '自动售货机：投币 → 选货 → 出货 → 结束。',
+        '自动洗车站：车开到入口；只有卷帘门升起，洗车臂才启动；洗完一辆，洗车臂发信号让卷帘门升起，放下一辆进来，然后卷帘门落下；第一次需要人工按一下开门。',
+        '恒温箱：温度低于设定就加热，高于设定就停止。',
+        '装配流水线：零件依次经过 A、B、C 三个工位，每个工位做完传给下一个。'
+      ], a:1 }
+  ];
+  const L3 = [
+    { id:'L3', text:'这张状态转移表描述的是哪一台机器？',
+      opts:['K-7B','自动售货机','恒温箱','装配流水线'], a:0 }
+  ];
+
+  /* ---------- 状态 ---------- */
+  const S = {
+    screen:0,
+    pid:'',
+    tutorial:{ add:0, step:0 },
+    device:{hopper:0,entrance:0,q:'idle',gate:'closed',processed:0,steps:0,totalSteps:0,
+      resets:0,solved:false,keys:1,addClicks:0,stepClicks:0,manualOpens:0,
+      firstAction:null,manualOpenAtStep:null,groups:[],gaveUp:false,startedAt:Date.now(),endedAt:null},
+    read:{seconds:0},
+    distract:{done:false,skipped:false},
+    recall:{text:''},
+    answers:{},
+    conf:{},
+    times:{},
+    enterAt:Date.now(),
+    compressed:{fix:null,fixReason:'',intro:null,introReason:''},
+    counter:{a:'',b:'',c:''},
+    transfer:{l1:null,l2:null,q:null,r:null,init:null,signal:null,l3:null},
+    self:{first:null,stuck:[],est:null,desc:''},
+    flagged:[],
+    retestAnswers:{},
+    startedAt:Date.now()
+  };
+
+  const SCREEN_COUNT = 12;
+  function renderDots(){
+    let h='';
+    for(let i=0;i<SCREEN_COUNT;i++){
+      let c='dot';
+      if(S.screen>i+1) c+=' done';
+      if(S.screen===i+1) c+=' on';
+      h+='<span class="'+c+'"></span>';
+    }
+    $('#dots').innerHTML=h;
+  }
+  function go(n){
+    if(S.screen>0 && S.enterAt){
+      S.times[S.screen]=(S.times[S.screen]||0)+Math.round((Date.now()-S.enterAt)/1000);
+    }
+    $$('.screen').forEach(function(el){ el.classList.remove('on'); });
+    S.screen=n;
+    S.enterAt=Date.now();
+    const el=document.getElementById('s'+n);
+    if(el){ el.classList.add('on'); }
+    renderDots();
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(n===13){ renderResult(); }
+  }
+
+  /* ---------- 通用渲染 ---------- */
+  function qBlock(q, idx, total, withConf){
+    const tag = total===1 ? '选择' : ('第 '+(idx+1)+' / '+total+' 题');
+    let h='<div class="qblock" id="q-'+q.id+'"><div class="qtag">'+tag+'</div><div class="qtext">'+q.text+'</div><div class="opts">';
+    q.opts.forEach(function(o,i){
+      h+='<label class="opt"><input type="radio" name="'+q.id+'" value="'+i+'"><span>'+o+'</span></label>';
+    });
+    h+='</div>';
+    if(withConf){
+      h+='<div class="qconf"><span class="qlabel" style="display:inline;margin-right:8px">这题你有多确定？</span><div class="scale" style="display:inline-flex">';
+      for(let c=1;c<=5;c++){
+        h+='<label><input type="radio" name="CONF_'+q.id+'" value="'+c+'"><span>'+c+'</span></label>';
+      }
+      h+='</div></div>';
+    }
+    h+='</div>';
+    return h;
+  }
+  function renderList(box, list, withConf){
+    box.innerHTML = list.map(function(q,i){ return qBlock(q,i,list.length,!!withConf); }).join('');
+    $$('#'+box.id+' .opt input').forEach(function(inp){
+      inp.addEventListener('change',function(){
+        $$('#'+box.id+' .opt').forEach(function(o){ o.classList.remove('sel'); });
+        inp.closest('.opt').classList.add('sel');
+      });
+    });
+  }
+  function collect(list, withConf){
+    const out={}; const conf={}; let ok=true;
+    list.forEach(function(q){
+      const sel=$('input[name="'+q.id+'"]:checked');
+      if(sel){ out[q.id]=Number(sel.value); } else { ok=false; }
+      if(withConf){
+        const c=$('input[name="CONF_'+q.id+'"]:checked');
+        if(c){ conf[q.id]=Number(c.value); } else { ok=false; }
+      }
+    });
+    return {ok:ok, ans:out, conf:conf};
+  }
+
+  /* ---------- 练习轮 ---------- */
+  function tutLog(msg, cls){
+    const d=document.createElement('div');
+    d.className='ev '+(cls||'');
+    d.textContent='· '+msg;
+    $('#tut-log').appendChild(d);
+    $('#tut-log').scrollTop=$('#tut-log').scrollHeight;
+  }
+  $('#tut-add').addEventListener('click',function(){
+    S.tutorial.add++;
+    tutLog('料斗 +1（这里只是熟悉按钮）','you');
+    if(S.tutorial.step===0){
+      $('#tut-status').textContent='接着点两下「运行一步」。';
+    }
+    checkTut();
+  });
+  $('#tut-step').addEventListener('click',function(){
+    S.tutorial.step++;
+    if(S.tutorial.step===1){ tutLog('P 把一批料送到入口台。',''); }
+    else { tutLog('没有变化。正式任务里，要自己找出为什么。',''); }
+    $('#tut-status').textContent='再点一下「运行一步」。';
+    checkTut();
+  });
+  function checkTut(){
+    if(S.tutorial.add>=1 && S.tutorial.step>=2){ $('#tut-next').disabled=false; }
+  }
+  $('#tut-next').addEventListener('click',function(){ go(2); renderDevice(); });
+
+  /* ---------- 装置 ---------- */
+  function pushGroup(step, events, cls){
+    S.device.groups.push({step:step, events:events});
+    const box=$('#devlog');
+    const g=document.createElement('div');
+    g.className='grp';
+    let h='<div class="h">第 '+step+' 步</div>';
+    events.forEach(function(e){ h+='<div class="ev '+(e.cls||'')+'">· '+e.msg+'</div>'; });
+    g.innerHTML=h;
+    box.appendChild(g);
+    box.scrollTop=box.scrollHeight;
+  }
+  function renderDevice(){
+    const d=S.device;
+    $('#v-hopper').textContent=d.hopper+' 批';
+    $('#v-entrance').textContent=d.entrance?'有 1 批':'空';
+    $('#v-q').textContent=d.q==='processing'?'加工中':'空闲';
+    $('#v-q').classList.toggle('on',d.q==='processing');
+    $('#v-gate').textContent=d.gate==='open'?'打开':'关闭';
+    $('#v-gate').classList.toggle('on',d.gate==='open');
+    $('#v-proc').textContent=d.processed+' / 3';
+    $('#devkeys').textContent=d.keys;
+    $$('#s2 .dev-actions .btn').forEach(function(b){
+      const a=b.getAttribute('data-act');
+      if(d.solved){ b.disabled=true; return; }
+      if(a==='open') b.disabled=(d.gate==='open'||d.keys<=0);
+    });
+    if(d.solved){
+      $('#devdone').style.display='flex';
+      $('#done-steps').textContent=d.totalSteps;
+      $('#done-resets').textContent=d.resets;
+    }
+    const sw=$('#dev-skip-wrap');
+    if(sw) sw.style.display=(!d.solved && (d.totalSteps>=8 || d.resets>=1)) ? 'block' : 'none';
+  }
+  function devAdd(){
+    const d=S.device; if(d.solved) return;
+    if(!d.firstAction) d.firstAction='add';
+    d.addClicks++; d.hopper++;
+    pushGroup(d.totalSteps,[{msg:'你往料斗里加了一批料。',cls:'you'}]);
+    renderDevice();
+  }
+  function devOpen(){
+    const d=S.device; if(d.solved) return;
+    if(!d.firstAction) d.firstAction='open';
+    if(d.gate==='open'){ pushGroup(d.totalSteps,[{msg:'闸门已经开着。'}]); return; }
+    if(d.keys<=0){ pushGroup(d.totalSteps,[{msg:'备用钥匙用完了，只能重置。'}]); return; }
+    d.keys--; d.manualOpens++;
+    if(d.manualOpenAtStep===null) d.manualOpenAtStep=d.totalSteps;
+    d.gate='open';
+    pushGroup(d.totalSteps,[{msg:'你用手动钥匙打开了闸门 R。',cls:'you'}]);
+    renderDevice();
+  }
+  function devStep(){
+    const d=S.device; if(d.solved) return;
+    if(!d.firstAction) d.firstAction='step';
+    d.steps++; d.totalSteps++; d.stepClicks++;
+    const ev=[];
+    if(d.entrance===0 && d.hopper>0){ d.hopper--; d.entrance=1; ev.push({msg:'P 把一批料送到入口台。'}); }
+    if(d.q==='processing'){ d.q='idle'; d.processed++; d.gate='open'; ev.push({msg:'Q 处理完一批。R 打开了。'}); }
+    if(d.gate==='open' && d.entrance===1 && d.q==='idle'){
+      d.entrance=0; d.q='processing'; d.gate='closed';
+      ev.push({msg:'R 放行，Q 取走入口台那一批，开始处理。R 关上。'});
+    } else if(d.gate==='open'){
+      d.gate='closed'; ev.push({msg:'R 开着，但入口台没有料。R 关上。'});
+    }
+    if(d.processed>=3){ d.solved=true; ev.push({msg:'★ 已连续处理 3 批。',cls:'solved'}); }
+    if(ev.length===0){ ev.push({msg:'没有变化。'}); }
+    pushGroup(d.totalSteps,ev);
+    renderDevice();
+  }
+  function devReset(){
+    const d=S.device;
+    d.resets++;
+    pushGroup(d.totalSteps,[{msg:'—— 重置 #'+d.resets+'（行为记录保留）——'}]);
+    d.hopper=0;d.entrance=0;d.q='idle';d.gate='closed';d.processed=0;d.steps=0;d.solved=false;d.keys=1;
+    $('#devdone').style.display='none';
+    renderDevice();
+  }
+  $$('#s2 .dev-actions .btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      const a=b.getAttribute('data-act');
+      if(a==='add') devAdd(); else if(a==='open') devOpen();
+      else if(a==='step') devStep(); else if(a==='reset') devReset();
+    });
+  });
+  function startRead(){
+    S.device.endedAt=Date.now();
+    $('#mat-s3').textContent=MAT_S3;
+    S.read.startedAt=Date.now();
+    go(3);
+    const t=setInterval(function(){
+      S.read.seconds=Math.round((Date.now()-S.read.startedAt)/1000);
+      $('#read-timer').textContent='已读 '+S.read.seconds+' 秒（建议 90 秒内）';
+    },500);
+    S.read.timer=t;
+  }
+  $('#dev-next').addEventListener('click',startRead);
+  $('#dev-skip').addEventListener('click',function(){
+    S.device.gaveUp=true;
+    S.device.endedAt=Date.now();
+    startRead();
+  });
+
+  /* ---------- 阅读 → 干扰 ---------- */
+  $('#read-next').addEventListener('click',function(){
+    if(S.read.timer) clearInterval(S.read.timer);
+    go(4);
+    startDistract();
+  });
+  function startDistract(){
+    let left=90;
+    $('#dist-timer').textContent=left;
+    $('#dist-next').disabled=true;
+    const t=setInterval(function(){
+      left--;
+      $('#dist-timer').textContent=left>0?left:0;
+      if(left<=0){ clearInterval(t); $('#dist-next').disabled=false; }
+    },1000);
+    S.distract.timer=t;
+  }
+  $('#dist-next').addEventListener('click',function(){ S.distract.done=true; go(5); });
+  $('#dist-skip').addEventListener('click',function(){ S.distract.done=true; S.distract.skipped=true; go(5); });
+
+  /* ---------- 复述 ---------- */
+  $('#recall-next').addEventListener('click',function(){
+    const t=$('#recall-text').value.trim();
+    if(t.length<10){ $('#recall-err').textContent='写几句就行，至少十个字。'; return; }
+    $('#recall-err').textContent='';
+    S.recall.text=t;
+    renderList($('#ident-box'),IDENT,true);
+    go(6);
+  });
+
+  /* ---------- 识别 → 预测 ---------- */
+  $('#ident-next').addEventListener('click',function(){
+    const r=collect(IDENT,true);
+    if(!r.ok){ $('#ident-err').textContent='每题都要选一个答案和一个信心分。'; return; }
+    $('#ident-err').textContent='';
+    S.answers=Object.assign(S.answers,r.ans);
+    S.conf=Object.assign(S.conf,r.conf);
+    renderList($('#pred-box'),PRED,true);
+    go(7);
+  });
+  $('#pred-next').addEventListener('click',function(){
+    const r=collect(PRED,true);
+    if(!r.ok){ $('#pred-err').textContent='每题都要选一个答案和一个信心分。'; return; }
+    $('#pred-err').textContent='';
+    S.answers=Object.assign(S.answers,r.ans);
+    S.conf=Object.assign(S.conf,r.conf);
+    // 计算需要复测的关系
+    S.flagged=[];
+    RELS.forEach(function(rel){
+      const i=IDENT.find(function(x){return x.rel===rel.id;});
+      const p=PRED.find(function(x){return x.rel===rel.id;});
+      const ai=S.answers[i.id], ap=S.answers[p.id];
+      if(ai!==i.a || ap!==p.a){ S.flagged.push(rel.id); }
+    });
+    if(S.flagged.length===0){
+      go(9); // 跳过复测
+      return;
+    }
+    renderRetest();
+    go(8);
+  });
+
+  /* ---------- 跨材料复测 ---------- */
+  function renderRetest(){
+    $('#mat-e5').textContent=MAT_E5;
+    const list=RETEST.filter(function(q){ return S.flagged.indexOf(q.rel)>=0; });
+    renderList($('#retest-box'),list);
+  }
+  $('#retest-next').addEventListener('click',function(){
+    const list=RETEST.filter(function(q){ return S.flagged.indexOf(q.rel)>=0; });
+    const r=collect(list);
+    if(!r.ok){ $('#retest-err').textContent='这几题都选一下。'; return; }
+    $('#retest-err').textContent='';
+    S.retestAnswers=r.ans;
+    go(9);
+  });
+
+  /* ---------- 压缩 ---------- */
+  $('#c-next').addEventListener('click',function(){
+    const f=$('#c-fix input:checked'), i=$('#c-intro input:checked');
+    if(!f||!i){ $('#c-err').textContent='两个用途各选一段。'; return; }
+    const fr=$('#c-fix-reason').value.trim(), ir=$('#c-intro-reason').value.trim();
+    if(!fr||!ir){ $('#c-err').textContent='两个用途各写一句理由——不写理由，这题就没法判。'; return; }
+    $('#c-err').textContent='';
+    S.compressed.fix=f.value;
+    S.compressed.intro=i.value;
+    S.compressed.fixReason=fr;
+    S.compressed.introReason=ir;
+    go(10);
+  });
+
+  /* ---------- 反例 ---------- */
+  $('#x-next').addEventListener('click',function(){
+    const a=$('#x-a').value.trim(),b=$('#x-b').value.trim(),c=$('#x-c').value.trim();
+    if(!a||!b||!c){ $('#x-err').textContent='三题都写一句，哪怕很短。'; return; }
+    $('#x-err').textContent='';
+    S.counter.a=a; S.counter.b=b; S.counter.c=c;
+    renderTransfer();
+    go(11);
+  });
+
+  /* ---------- 迁移 ---------- */
+  function renderTransfer(){
+    renderList($('#l1-box'),L1);
+    renderList($('#l2-box'),L2);
+    renderList($('#l3-box'),L3);
+  }
+  $('#t-next').addEventListener('click',function(){
+    const a=$('input[name="L1"]:checked'), b=$('input[name="L2"]:checked'), c=$('input[name="L3"]:checked');
+    if(!a||!b||!c){ $('#t-err').textContent='三层各选一个。'; return; }
+    const tq=$('#t-q').value, tr=$('#t-r').value, ti=$('#t-init').value, ts=$('#t-signal').value;
+    if(!tq||!tr||!ti||!ts){ $('#t-err').textContent='第二层的四个映射也都选一下。'; return; }
+    $('#t-err').textContent='';
+    S.transfer.l1=Number(a.value); S.transfer.l2=Number(b.value); S.transfer.l3=Number(c.value);
+    S.transfer.q=tq; S.transfer.r=tr; S.transfer.init=ti; S.transfer.signal=ts;
+    go(12);
+  });
+
+  /* ---------- 自述 ---------- */
+  $('#f-next').addEventListener('click',function(){
+    const f=$('#f-first input:checked');
+    if(!f){ $('#f-err').textContent='第一题选一个。'; return; }
+    $('#f-err').textContent='';
+    S.self.first=f.value;
+    S.self.stuck=$$('#f-stuck input:checked').map(function(x){return x.value;});
+    const e=$('#f-est input:checked');
+    S.self.est=e?Number(e.value):null;
+    S.self.desc=$('#f-desc').value.trim();
+    go(13);
+  });
+
+  /* ---------- 结果 ---------- */
+  const L2_LABEL={arm:'洗车臂',door:'卷帘门',car:'车',signal:'信号'};
+  const FIRST_LABEL={add:'先加料',step:'先按「运行一步」',open:'先手动开闸',read:'先读说明',guess:'先猜规则'};
+
+  function relationResult(rel){
+    const i=IDENT.find(function(x){return x.rel===rel.id;});
+    const p=PRED.find(function(x){return x.rel===rel.id;});
+    const ai=S.answers[i.id], ap=S.answers[p.id];
+    const iUnk=(ai===i.opts.length-1), pUnk=(ap===p.opts.length-1);
+    const iOk=(ai===i.a), pOk=(ap===p.a);
+    const flagged=S.flagged.indexOf(rel.id)>=0;
+    let tOk=null;
+    if(flagged){
+      const t=RETEST.find(function(x){return x.rel===rel.id;});
+      if(t && S.retestAnswers[t.id]!==undefined){ tOk=(S.retestAnswers[t.id]===t.a); }
+    }
+    let status, level, lossType, note;
+    if(iOk && pOk){
+      status='未发现丢失'; level=0; lossType='——'; note='识别与预测都对。';
+    } else if(iUnk || pUnk){
+      level=1;
+      lossType='选了“不确定”：未形成判断，不等于错误模型';
+      if(iUnk && pUnk){ status='两题都不确定'; note='提示后也没形成判断。'; }
+      else if(iUnk){ status='识别不确定、预测对'; note='预测对，但说不清定义。'; }
+      else { status='识别对、预测不确定'; note='知道定义，但换情境时无法判断。'; }
+    } else if(!iOk && !pOk){
+      status='两次都错'; level=2;
+      lossType='未识别 / 认知变形（提示后仍错）';
+      note='识别题与预测题都错。';
+    } else if(!iOk && pOk){
+      status='识别错、预测对'; level=1;
+      lossType='线索：可能只是没记住表述，不等于模型错';
+      note='识别题错，但换情境后能用对。';
+    } else {
+      status='识别对、预测错'; level=1;
+      lossType='转换失败（知道定义，换情境就用不出来）';
+      note='识别题对，但预测题错。';
+    }
+    if(level>0 && tOk===false){ level=3; status+=' · E-5 复现'; note+=' E-5 同关系也错。'; }
+    else if(level>0 && tOk===true){ note+=' E-5 同关系对（可能是材料特定）。'; }
+    const ev=[];
+    ev.push('识别题：'+(iUnk?'不确定':(iOk?'对':'错')));
+    ev.push('预测题：'+(pUnk?'不确定':(pOk?'对':'错')));
+    if(tOk!==null) ev.push('E-5 复测：'+(tOk?'对':'错'));
+    return {id:rel.id,name:rel.name,status:status,level:level,lossType:lossType,
+      note:note,evidence:ev.join('；'),iOk:iOk,pOk:pOk,tOk:tOk,iUnk:iUnk,pUnk:pUnk};
+  }
+
+  function compressResult(){
+    const c=S.compressed;
+    const reasons=(c.fixReason||'')+(c.introReason||'');
+    const surface=/长|详细|字多|字数|简洁|精简|短/.test(reasons);
+    const bWrong=(c.fix==='B'||c.intro==='B');
+    const fixNote={A:'故障题选 A：可接受，但没有突出互锁',C:'故障题选 C：最对准症状',B:'故障题选 B：错'}[c.fix]||'';
+    const introNote={A:'介绍题选 A：最合适',C:'介绍题选 C：可接受但偏术语',B:'介绍题选 B：错'}[c.intro]||'';
+    const note=fixNote+'；'+introNote+'。理由：'+(c.fixReason||'—')+' / '+(c.introReason||'—');
+    if(bWrong) return {v:'压缩丢了机制：选了 B（“处理完自动放行”与机器不符）',warn:true,note:note};
+    if(c.fix===c.intro){
+      if(c.fix==='A' && /完整|完全|详尽|安全|最全|保守|全面/.test(reasons)){
+        return {v:'压缩保守型：两次都选完整版（合法风格，不算缺失）',warn:false,note:note};
+      }
+      return {v:'两问答案相同（'+c.fix+'）：压缩没带目标',warn:false,note:note};
+    }
+    if(surface) return {v:'两问答案不同，但理由是长短/简洁——按外观选，目标依赖未证实',warn:true,note:note};
+    return {v:'压缩带上了目标：两问答案不同，理由指向目标',warn:false,note:note};
+  }
+
+  function transferResult(){
+    const t=S.transfer;
+    const l1=(t.l1===L1[0].a), l2=(t.l2===L2[0].a), l3=(t.l3===L3[0].a);
+    const mapOk=(t.q==='arm'&&t.r==='door'&&t.init==='manual'&&t.signal==='arm2door');
+    const initLabel={manual:'人工按开门',coin:'投币',auto:'自动',none:'没有对应'};
+    const sigLabel={arm2door:'洗车臂→卷帘门',door2arm:'卷帘门→洗车臂',car2arm:'车→洗车臂',none:'没有信号'};
+    let v='';
+    if(l1&&l2&&l3&&mapOk) v='三级迁移全部通过，整条关系映射也对';
+    else if(l1&&l2&&l3) v='三级都选对了，但部件映射没对上';
+    else if(l1&&l2) v='一、二级通过，跨表征（表格）没过';
+    else if(l1) v='只过了同域换装，跨域没认出来';
+    else v='同域换装就没过';
+    return {v:v,warn:!mapOk,
+      evidence:'L1 '+(l1?'对':'错')+' / L2 '+(l2?'对':'错')+' / L3 '+(l3?'对':'错')+
+        '；Q→'+(L2_LABEL[t.q]||'空')+'，R→'+(L2_LABEL[t.r]||'空')+
+        '；首次→'+(initLabel[t.init]||'空')+'；信号→'+(sigLabel[t.signal]||'空')};
+  }
+
+  function calibrationResult(){
+    const ok=[], bad=[];
+    [IDENT,PRED].forEach(function(list){
+      list.forEach(function(q){
+        const c=S.conf[q.id];
+        if(c===undefined) return;
+        if(S.answers[q.id]===q.a) ok.push(c); else bad.push(c);
+      });
+    });
+    const avg=function(a){ return a.length?Math.round(a.reduce(function(x,y){return x+y;},0)/a.length*10)/10:null; };
+    return {mean_conf_correct:avg(ok), mean_conf_wrong:avg(bad), n_correct:ok.length, n_wrong:bad.length};
+  }
+
+  function buildItems(){
+    const items=[];
+    const rels=RELS.map(relationResult);
+    rels.forEach(function(r){
+      const badge = r.level>=2 ? 'b-t' : (r.level===1 ? 'b-w' : 'b-g');
+      const label = r.level>=2 ? '暂定' : (r.level===1 ? '线索' : '未发现');
+      items.push({
+        k:'关系 · '+r.name,
+        v:r.status,
+        e:r.evidence+'。'+(r.lossType!=='——'?('判读：'+r.lossType+'。'):'')+r.note,
+        badge:badge, label:label
+      });
+    });
+    const c=compressResult();
+    items.push({k:'压缩',v:c.v,e:c.note||'——',badge:c.warn?'b-w':'b-t',label:c.warn?'待复核':'暂定'});
+    const tr=transferResult();
+    items.push({k:'迁移',v:tr.v,e:tr.evidence,badge:tr.warn?'b-w':'b-t',label:tr.warn?'待复核':'暂定'});
+    items.push({k:'反例',v:'开放题，需人工评分',e:'三问：保留哪些结论 / 观察与解释 / 下一步取证',badge:'b-w',label:'待复核'});
+    const d=S.device;
+    items.push({k:'操作行为',v:(FIRST_LABEL[d.firstAction]||'未记录')+'，一共 '+d.totalSteps+' 步',
+      e:'重置 '+d.resets+' 次；开闸发生在第 '+(d.manualOpenAtStep===null?'—':d.manualOpenAtStep)+' 步。行为只是线索，不单独下结论。',
+      badge:'b-i',label:'线索'});
+    const correctCount=rels.filter(function(r){return r.level===0;}).length;
+    if(S.self.est!==null){
+      items.push({k:'元认知',v:'你估计答对 '+S.self.est+' 类，实际 '+correctCount+' 类',
+        e:S.self.est===correctCount?'估计准确':'估计偏差 '+(S.self.est-correctCount),
+        badge:'b-i',label:'线索'});
+    }
+    const cal=calibrationResult();
+    if(cal.n_correct+cal.n_wrong>0){
+      const f=function(x){ return x===null?'—':x; };
+      let cv='对题平均信心 '+f(cal.mean_conf_correct)+' / 错题平均信心 '+f(cal.mean_conf_wrong);
+      let cl='线索';
+      if(cal.mean_conf_wrong!==null && cal.mean_conf_correct!==null && cal.mean_conf_wrong>cal.mean_conf_correct){ cv+='（错题反而更自信：需要校准）'; }
+      items.push({k:'信心校准',v:cv,e:'基于 '+cal.n_correct+' 道对题、'+cal.n_wrong+' 道错题的自评信心',badge:'b-i',label:cl});
+    }
+    return {items:items,rels:rels,correctCount:correctCount};
+  }
+
+  function renderResult(){
+    const B=buildItems();
+    let h='<div class="fp">';
+    B.items.forEach(function(it){
+      h+='<div class="row"><div class="k">'+it.k+'<span class="badge '+it.badge+'">'+it.label+'</span></div>'+
+         '<div class="v">'+it.v+'</div><div class="e">'+it.e+'</div></div>';
+    });
+    h+='</div>';
+    h+='<div class="card"><b>怎么用</b><p style="color:var(--muted);margin:8px 0 0;font-size:14px">'+
+       '把「暂定/线索」的条目交给 AI，当讲解时该停下来问的地方。'+
+       '带「待复核」的条目必须人工看原始回答——自动判读只看了选项，没看懂你的理由。</p></div>';
+    $('#result').innerHTML=h;
+
+    let raw='<div style="font-size:13px;color:var(--muted)">操作日志</div><div class="log" style="height:auto;max-height:240px">';
+    S.device.groups.forEach(function(g){
+      raw+='<div class="grp"><div class="h">第 '+g.step+' 步</div>';
+      g.events.forEach(function(e){ raw+='<div class="ev '+(e.cls||'')+'">· '+e.msg+'</div>'; });
+      raw+='</div>';
+    });
+    raw+='</div>';
+    raw+='<div class="card"><b>自由复述（原样保存，待人工评分）</b><p style="color:#cfd5e0;white-space:pre-wrap;margin:8px 0 0">'+(S.recall.text||'（空）')+'</p></div>';
+    raw+='<div class="card"><b>反例三问（原样保存，待人工评分）</b>'+
+      '<p style="color:#cfd5e0;white-space:pre-wrap;margin:8px 0 0">① '+(S.counter.a||'（空）')+'\n② '+(S.counter.b||'（空）')+'\n③ '+(S.counter.c||'（空）')+'</p></div>';
+    $('#raw').innerHTML=raw;
+  }
+
+  /* ---------- 导出 ---------- */
+  function exportJSON(){
+    const B=buildItems();
+    const profile={};
+    B.rels.forEach(function(r){
+      const failed=[], passed=[], uncertain=[];
+      if(r.iUnk) uncertain.push('识别题'); else if(r.iOk) passed.push('识别题'); else failed.push('识别题');
+      if(r.pUnk) uncertain.push('预测题'); else if(r.pOk) passed.push('预测题'); else failed.push('预测题');
+      if(r.tOk===false) failed.push('E-5 复测');
+      else if(r.tOk===true) passed.push('E-5 复测');
+      const hasConcern=(failed.length+uncertain.length)>0;
+      profile[r.id]={
+        name:r.name,
+        status:r.level>=2?'tentative':(r.level===1?'clue':'none'),
+        probe_count:2+(r.tOk===null?0:1),
+        evidence_count:hasConcern?(failed.length+uncertain.length):passed.length,
+        supporting_tasks:hasConcern?failed.concat(uncertain):passed,
+        passed_tasks:passed,
+        uncertain_tasks:uncertain,
+        counter_evidence:hasConcern?passed.length:0,
+        conditions:['虚构系统','文字呈现'],
+        loss_type:r.lossType,
+        evidence:r.evidence
+      };
+    });
+    const payload={
+      test:'认知造影 · 探针版', version:'0.3', at:new Date().toISOString(),
+      pid:S.pid,
+      behavior:S.device,
+      read_seconds:S.read.seconds,
+      distract:{done:S.distract.done, skipped:S.distract.skipped},
+      screen_seconds:S.times,
+      recall:S.recall,
+      answers:S.answers,
+      confidence:S.conf,
+      retest_answers:S.retestAnswers,
+      flagged:S.flagged,
+      profile:profile,
+      calibration:calibrationResult(),
+      compression:S.compressed,
+      counterexample:S.counter,
+      transfer:S.transfer,
+      self:S.self,
+      summary:{correct_relations:B.correctCount,total_relations:RELS.length}
+    };
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='认知造影_v0.3_指纹_'+Date.now()+'.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+
+  $('#export').addEventListener('click',exportJSON);
+  $('#restart').addEventListener('click',function(){ location.reload(); });
+  $('#start').addEventListener('click',function(){
+    S.pid=($('#pid').value||'').trim();
+    S.device.startedAt=Date.now();
+    go(1);
+  });
+  window.addEventListener('beforeunload',function(e){
+    if(S.screen>0 && S.screen<13){ e.preventDefault(); e.returnValue=''; }
+  });
+  renderDots();
+})();
+</script>
+</body>
+</html>
